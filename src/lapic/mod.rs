@@ -87,7 +87,12 @@ impl LocalApic {
 
     /// Returns the local APIC ID.
     pub unsafe fn id(&self) -> u32 {
-        self.regs.id() as u32
+        match self.mode {
+            LocalApicMode::X2Apic => self.regs.id() as u32,
+            LocalApicMode::XApic { .. } => {
+                (self.regs.id_bit_range(24..32) & 0xff) as u32
+            }
+        }
     }
 
     /// Returns the version number of the local APIC.
